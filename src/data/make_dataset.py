@@ -1,23 +1,24 @@
-import pandas as pd
+import urllib.request
 import os
 
-def download_enron_dataset(output_filepath):
-    """Downloads the Enron spam dataset and saves it to the raw data folder."""
-    url = "https://raw.githubusercontent.com/MWiechmann/enron_spam_data/master/enron_spam_data.csv"
+def download_email_spam_dataset(output_filepath):
+    """Downloads a smaller, clean email spam dataset in CSV format."""
+    url = "https://raw.githubusercontent.com/RimAmarat/email_spam_detection/main/spam_or_not_spam.csv"
     print(f"Downloading data from {url}...")
     try:
-        df = pd.read_csv(url)
-        # The dataset has many columns, we mainly need 'text' (or 'Message') and 'Spam/Ham'
-        # Let's clean it up slightly and save it
-        print("Data downloaded successfully. Saving to raw folder...")
-        # Check if directories exist
         os.makedirs(os.path.dirname(output_filepath), exist_ok=True)
-        df.to_csv(output_filepath, index=False)
-        print(f"Data saved to {output_filepath}")
+        
+        req = urllib.request.Request(url, headers={'User-Agent': 'Mozilla/5.0'})
+        with urllib.request.urlopen(req) as response:
+            data = response.read()
+            
+        with open(output_filepath, 'wb') as f:
+            f.write(data)
+            
+        print(f"Data saved successfully to {output_filepath}")
     except Exception as e:
         print(f"Failed to download data: {e}")
 
 if __name__ == '__main__':
-    # Ensure we are running from project root
-    raw_data_path = os.path.join("data", "raw", "enron_spam_data.csv")
-    download_enron_dataset(raw_data_path)
+    raw_data_path = os.path.join("data", "raw", "email_spam_data.csv")
+    download_email_spam_dataset(raw_data_path)
